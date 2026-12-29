@@ -3019,6 +3019,8 @@ async def _run_thread_streaming(monkeypatch, interval, delay=0.3, fails_with=Non
         return data
 
     monkeypatch.setattr(ps, "add_litellm_data_to_request", _add_data)
+    # These tests cover keepalives; ownership is covered in test_routes_assistants_ownership.py.
+    monkeypatch.setattr(ps, "assert_user_can_access_assistants_object", AsyncMock())
 
     request = MagicMock()
     request.body = AsyncMock(return_value=b'{"assistant_id": "asst_1", "stream": true}')

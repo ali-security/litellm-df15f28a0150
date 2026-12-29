@@ -521,6 +521,12 @@ from litellm.proxy.common_utils.anthropic_error_payload import (
     anthropic_internal_server_error_response,
     uses_anthropic_error_envelope,
 )
+from litellm.proxy.common_utils.assistants_ownership import (
+    assert_user_can_access_assistants_object,
+    filter_owned_assistants,
+    record_assistants_object_owner,
+    require_owner_scope,
+)
 from litellm.proxy.common_utils.auth_cache_invalidation_pubsub import (
     AuthCacheInvalidationSubscriber,
     publish_auth_cache_invalidation,
@@ -14593,7 +14599,7 @@ async def get_assistants(
             )
         )
 
-        return response
+        return await filter_owned_assistants(response, user_api_key_dict)
     except Exception as e:
         await proxy_logging_obj.post_call_failure_hook(
             user_api_key_dict=user_api_key_dict, original_exception=e, request_data=data
@@ -14643,7 +14649,9 @@ async def create_assistant(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        require_owner_scope(user_api_key_dict)
         response: Final = await llm_router.acreate_assistants(**data)
+        await record_assistants_object_owner("assistant", response, user_api_key_dict)
 
         ### ALERTING ###
         asyncio.create_task(
@@ -14718,6 +14726,7 @@ async def delete_assistant(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        await assert_user_can_access_assistants_object("assistant", assistant_id, user_api_key_dict)
         response: Final = await llm_router.adelete_assistant(assistant_id=assistant_id, **data)
 
         ### ALERTING ###
@@ -14793,7 +14802,9 @@ async def create_threads(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        require_owner_scope(user_api_key_dict)
         response: Final = await llm_router.acreate_thread(**data)
+        await record_assistants_object_owner("thread", response, user_api_key_dict)
 
         ### ALERTING ###
         asyncio.create_task(
@@ -14866,6 +14877,7 @@ async def get_thread(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        await assert_user_can_access_assistants_object("thread", thread_id, user_api_key_dict)
         response: Final = await llm_router.aget_thread(thread_id=thread_id, **data)
 
         ### ALERTING ###
@@ -14943,6 +14955,7 @@ async def add_messages(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        await assert_user_can_access_assistants_object("thread", thread_id, user_api_key_dict)
         response: Final = await llm_router.a_add_message(thread_id=thread_id, **data)
 
         ### ALERTING ###
@@ -15016,6 +15029,7 @@ async def get_messages(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        await assert_user_can_access_assistants_object("thread", thread_id, user_api_key_dict)
         response: Final = await llm_router.aget_messages(thread_id=thread_id, **data)
 
         ### ALERTING ###
@@ -15091,6 +15105,9 @@ async def run_thread(
         # for now use custom_llm_provider=="openai" -> this will change as LiteLLM adds more providers for acreate_batch
         if llm_router is None:
             raise HTTPException(status_code=500, detail={"error": CommonProxyErrors.no_llm_router.value})
+        await assert_user_can_access_assistants_object("thread", thread_id, user_api_key_dict)
+        if isinstance(run_assistant_id := data.get("assistant_id"), str):
+            await assert_user_can_access_assistants_object("assistant", run_assistant_id, user_api_key_dict)
         router: Final = llm_router
 
         if "stream" in data and data["stream"] is True:  # use generate_responses to stream responses
