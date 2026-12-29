@@ -1,13 +1,7 @@
 name: Sync schema.prisma copies
 
 on:
-  pull_request:
-    paths:
-      - 'schema.prisma'
-
-# Scoped to ONLY the permissions needed:
-# - contents:write to push the sync commit to the PR branch
-# - pull-requests:read is implicit (needed to check out the PR)
+  workflow_dispatch:
 permissions:
   contents: write
 

@@ -360,9 +360,7 @@ LIVE_BASE = os.environ.get("LITELLM_PROXY_API_BASE", "")
 LIVE_KEY = os.environ.get("LITELLM_PROXY_API_KEY", "")
 
 
-@pytest.mark.skipif(
-    not (LIVE_BASE and LIVE_KEY), reason="LITELLM_PROXY_API_BASE / KEY not set"
-)
+@pytest.mark.skip(reason="sealed build: live-gateway test, drives a real model through a deployed LiteLLM proxy (LITELLM_PROXY_API_BASE + API key credential)")
 async def test_live_gateway_write_file(tmp_path: Path) -> None:
     model = os.environ.get("HARNESS_DEEPAGENTS_LIVE_MODEL", "claude-haiku-4-5-20251001")
     ctx = make_ctx(

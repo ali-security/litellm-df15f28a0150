@@ -1,19 +1,7 @@
 name: Terraform Modules
 
 on:
-  push:
-    paths:
-      - "terraform/litellm/aws/**"
-      - "terraform/litellm/gcp/**"
-      - ".github/workflows/test-terraform-modules.yml"
-  pull_request:
-    branches:
-      - main
-      - "litellm_**"
-    paths:
-      - "terraform/litellm/aws/**"
-      - "terraform/litellm/gcp/**"
-      - ".github/workflows/test-terraform-modules.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

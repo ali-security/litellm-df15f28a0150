@@ -293,10 +293,7 @@ def create_async_task(**completion_kwargs):
 
 @pytest.mark.usefixtures("_vcr_outcome_gate", "isolate_litellm_state", "setup_and_teardown", "helicone_global_state")
 @pytest.mark.asyncio
-@pytest.mark.skipif(
-    condition=not os.environ.get("OPENAI_API_KEY", False),
-    reason="Authentication missing for openai",
-)
+@pytest.mark.skip(reason="sealed build: live-provider test, sends a real request to the OpenAI API and needs a paid OPENAI_API_KEY credential")
 async def test_helicone_logging_metadata():
     from litellm._uuid import uuid
 

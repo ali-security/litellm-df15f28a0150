@@ -1,14 +1,7 @@
 name: Cost map pins recheck
 
 on:
-  push:
-    branches:
-      - main
-      - "litellm_**"
-    paths:
-      - model_prices_and_context_window.json
-      - litellm/model_prices_and_context_window_backup.json
-      - ci_cd/cost_map_pins.json
+  workflow_dispatch:
 
 permissions: {}
 

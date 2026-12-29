@@ -1,8 +1,7 @@
 name: Issue label claude code
 
 on:
-  issues:
-    types: [opened]
+  workflow_dispatch:
 
 permissions: {}
 

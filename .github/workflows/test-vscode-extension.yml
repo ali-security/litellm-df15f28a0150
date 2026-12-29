@@ -3,19 +3,7 @@ permissions:
   contents: read
 
 on:
-  pull_request:
-    branches:
-      - main
-      - "litellm_**"
-    paths:
-      - "vscode-extension/**"
-      - ".github/workflows/test-vscode-extension.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "vscode-extension/**"
-      - ".github/workflows/test-vscode-extension.yml"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}

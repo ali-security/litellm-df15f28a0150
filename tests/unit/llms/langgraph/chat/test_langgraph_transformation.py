@@ -33,6 +33,7 @@ from litellm.llms.custom_httpx.http_handler import AsyncHTTPHandler, get_async_h
 from tests._vcr_conftest_common import install_live_call_probe, record_vcr_outcome
 
 
+@pytest.mark.skip(reason="sealed build: live-service test, calls a real LangGraph agent server (LANGGRAPH_API_BASE, default localhost:2024) backed by a real LLM; no such server or model credentials in CI")
 @pytest.mark.asyncio
 async def test_langgraph_acompletion_non_streaming():
     """
@@ -60,6 +61,7 @@ async def test_langgraph_acompletion_non_streaming():
         pytest.skip(f"LangGraph server not available: {e}")
 
 
+@pytest.mark.skip(reason="sealed build: live-service test, calls a real LangGraph agent server (LANGGRAPH_API_BASE, default localhost:2024) backed by a real LLM; no such server or model credentials in CI")
 @pytest.mark.asyncio
 async def test_langgraph_acompletion_streaming():
     """

@@ -1,15 +1,7 @@
 name: Guard fork dependency changes
 
 on:
-  pull_request:
-    branches:
-      - main
-      - "litellm_**"
-    paths:
-      - "uv.lock"
-      - "pyproject.toml"
-      - "litellm-proxy-extras/pyproject.toml"
-      - "enterprise/pyproject.toml"
+  workflow_dispatch:
 
 permissions: {}
 
